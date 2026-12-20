@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Accessibility Master</string>
+    <string name="app_full_name">Accessibility Switcher</string>
+    <string name="app_name">Access Switch</string>
 
-    <string name="tile_label">A11y master</string>
+    <string name="tile_label">Access Switch</string>
     <string name="tile_state_on">Accessibility features on</string>
     <string name="tile_state_off">Accessibility features off</string>
 
@@ -16,7 +17,7 @@
 
     <string name="permission_title">One-time setup needed</string>
     <string name="permission_body">Android only lets an app change accessibility settings with a special permission, and it has no popup for it. Connect the phone to a computer with USB debugging on, then run this command once. After that the app works on its own.</string>
-    <string name="permission_command">adb shell pm grant com.cryptbrn.a11ymaster android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="permission_command">adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="copy_command">Copy command</string>
     <string name="check_again">Check again</string>
     <string name="open_developer_options">Open developer options</string>

@@ -1,4 +1,4 @@
-package com.cryptbrn.a11ymaster
+package com.cryptbrn.accessswitch
 
 import android.content.ContentResolver
 import android.provider.Settings

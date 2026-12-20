@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No popup for this: grant once with adb shell pm grant com.cryptbrn.a11ymaster android.permission.WRITE_SECURE_SETTINGS -->
+    <!-- No popup for this: grant once with adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <application
@@ -9,7 +9,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AccessibilityMaster">
+        android:theme="@style/Theme.AccessSwitch">
 
         <activity
             android:name=".MainActivity"

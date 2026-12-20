@@ -1,4 +1,4 @@
-package com.cryptbrn.a11ymaster
+package com.cryptbrn.accessswitch
 
 import android.content.ClipData
 import android.content.Context
@@ -125,7 +125,7 @@ fun A11yApp(state: A11yState) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_full_name)) }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(

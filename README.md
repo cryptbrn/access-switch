@@ -1,6 +1,9 @@
-# Accessibility Master
+# Accessibility Switcher
 
 One switch that turns your Android accessibility settings on and off, and puts them back exactly the way you had them.
+
+Under the app icon and on the Quick Settings tile it is called **Access Switch**, which is short enough to
+fit at large text sizes.
 
 Android keeps every accessibility setting in a protected system area, so a normal app cannot touch it.
 This app needs a one-time permission, granted from a computer. After that it works on its own.
@@ -14,7 +17,7 @@ This app needs a one-time permission, granted from a computer. After that it wor
 Typical use: turn on what you need once (TalkBack, magnification, large text, ...), switch the master
 off, and from then on the master switch flips between "all of that" and "none of that".
 
-The same switch exists in two places: the app, and a Quick Settings tile (add "A11y master" once from
+The same switch exists in two places: the app, and a Quick Settings tile (add "Access Switch" once from
 the edit screen of Quick Settings). The app also lists each setting with its own switch, so the set can
 be chosen there instead of in the system settings.
 
@@ -31,7 +34,7 @@ be chosen there instead of in the system settings.
 4. Grant the permission once:
 
    ```bash
-   adb shell pm grant com.cryptbrn.a11ymaster android.permission.WRITE_SECURE_SETTINGS
+   adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS
    ```
 
 The app shows this command with a copy button until the permission is granted.
@@ -51,7 +54,7 @@ accessibility shortcut, magnification, bold text, high contrast text, color inve
 captions, autoclick, time to take action, mono audio, audio balance, remove animations, font size, display size.
 
 Most of these are system keys that are not part of the public Android API. They are listed in
-`app/src/main/java/com/cryptbrn/a11ymaster/A11ySettings.kt`, and each write is attempted on its own:
+`app/src/main/java/com/cryptbrn/accessswitch/A11ySettings.kt`, and each write is attempted on its own:
 a phone without a key, or one that refuses a change, is reported in a message after the switch instead
 of breaking the others.
 
@@ -59,7 +62,7 @@ of breaking the others.
 
 | Path | Purpose |
 | --- | --- |
-| `app/src/main/java/com/cryptbrn/a11ymaster/A11ySettings.kt` | The list of features and the system keys behind them |
+| `app/src/main/java/com/cryptbrn/accessswitch/A11ySettings.kt` | The list of features and the system keys behind them |
 | `.../A11yController.kt` | Reading, writing and remembering the settings |
 | `.../MainActivity.kt` | The screen: master switch, setup card, individual switches |
 | `.../MasterTileService.kt` | Quick Settings tile |

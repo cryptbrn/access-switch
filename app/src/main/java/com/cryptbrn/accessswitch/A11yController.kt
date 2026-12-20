@@ -1,4 +1,4 @@
-package com.cryptbrn.a11ymaster
+package com.cryptbrn.accessswitch
 
 import android.Manifest
 import android.content.Context
@@ -81,7 +81,7 @@ class A11yController(context: Context) {
     private fun prefKey(key: SettingKey) = "saved.${key.id}"
 
     private companion object {
-        const val PREFS = "a11y_master"
+        const val PREFS = "access_switch"
         const val KEY_MASTER_ON = "master_on"
     }
 }

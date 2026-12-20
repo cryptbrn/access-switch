@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AccessibilityMaster"
+rootProject.name = "AccessSwitch"
 include(":app")

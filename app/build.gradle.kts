@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.cryptbrn.a11ymaster"
+    namespace = "com.cryptbrn.accessswitch"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.cryptbrn.a11ymaster"
+        applicationId = "com.cryptbrn.accessswitch"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
