@@ -21,6 +21,18 @@ The same switch exists in two places: the app, and a Quick Settings tile (add "A
 the edit screen of Quick Settings). The app also lists each setting with its own switch, so the set can
 be chosen there instead of in the system settings.
 
+## What the switch controls
+
+You choose, by tapping names in the list:
+
+- **Settings** such as bold text, magnification or captions are controlled by default; tap the name to leave one out.
+- **Installed apps** that use accessibility (TalkBack, gesture apps, launchers) are never touched until
+  you pick them one by one with "Choose apps". Picked apps are switched on and off with the master switch,
+  and only the picked ones.
+
+Tapping a name includes or leaves out. The switch on the right of a row changes that setting right away.
+The screen keeps up with the Quick Settings tile and with the system settings on its own.
+
 ## One-time setup
 
 1. On the phone, open **Settings > About phone** and tap **Build number** seven times.
@@ -52,6 +64,8 @@ Requires JDK 17 and an Android SDK; `local.properties` points at the SDK.
 Screen reader and other accessibility services (TalkBack, Sound Amplifier, Switch Access, Select to Speak),
 accessibility shortcut, magnification, bold text, high contrast text, color inversion, color correction,
 captions, autoclick, time to take action, mono audio, audio balance, remove animations, font size, display size.
+
+The colors follow the wallpaper on Android 12 and up (Material You).
 
 Most of these are system keys that are not part of the public Android API. They are listed in
 `app/src/main/java/com/cryptbrn/accessswitch/A11ySettings.kt`, and each write is attempted on its own:

@@ -9,7 +9,7 @@ enum class Table { SECURE, SYSTEM, GLOBAL }
 class SettingKey(
     val table: Table,
     val name: String,
-        val offValue: String,
+    val offValue: String,
         val onValue: String? = "1",
 ) {
     val id: String get() = "${table.name}:$name"
@@ -20,7 +20,7 @@ class SettingKey(
         Table.GLOBAL -> Settings.Global.getString(resolver, name)
     }
 
-        fun write(resolver: ContentResolver, value: String) {
+    fun write(resolver: ContentResolver, value: String) {
         val ok = when (table) {
             Table.SECURE -> Settings.Secure.putString(resolver, name, value)
             Table.SYSTEM -> Settings.System.putString(resolver, name, value)
@@ -47,21 +47,13 @@ data class Feature(
 
     fun isRemembered(saved: Map<SettingKey, String>): Boolean = keys.any { saved.containsKey(it) }
 
-        val canSwitchOnByItself: Boolean get() = keys.all { it.onValue != null }
+    val canSwitchOnByItself: Boolean get() = keys.all { it.onValue != null }
 }
 
 private fun secure(name: String, off: String = "0", on: String? = "1") =
     SettingKey(Table.SECURE, name, off, on)
 
 val FEATURES: List<Feature> = listOf(
-    Feature(
-        "services", R.string.feat_services, R.string.feat_services_hint,
-        listOf(
-            secure("enabled_accessibility_services", off = "", on = null),
-            secure("accessibility_enabled"),
-        ),
-    ),
-    Feature("shortcut", R.string.feat_shortcut, 0, listOf(secure("accessibility_shortcut_enabled"))),
     Feature(
         "magnification", R.string.feat_magnification, 0,
         listOf(
@@ -70,6 +62,7 @@ val FEATURES: List<Feature> = listOf(
             secure("accessibility_display_magnification_enabled"),
         ),
     ),
+    Feature("shortcut", R.string.feat_shortcut, 0, listOf(secure("accessibility_shortcut_enabled"))),
     Feature("bold", R.string.feat_bold, 0, listOf(secure("accessibility_bold_text_enabled"))),
     Feature("contrast", R.string.feat_high_contrast, 0, listOf(secure("accessibility_high_text_contrast_enabled"))),
     Feature("inversion", R.string.feat_inversion, 0, listOf(secure("accessibility_display_inversion_enabled"))),
@@ -104,3 +97,5 @@ val FEATURES: List<Feature> = listOf(
 )
 
 val ALL_KEYS: List<SettingKey> = FEATURES.flatMap { it.keys }
+
+val APPS_KEY = SettingKey(Table.SECURE, "enabled_accessibility_services", offValue = "", onValue = null)

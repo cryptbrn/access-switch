@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_full_name">Accessibility Switcher</string>
     <string name="app_name">Access Switch</string>
+    <string name="app_full_name">Accessibility Switcher</string>
 
     <string name="tile_label">Access Switch</string>
     <string name="tile_state_on">Accessibility features on</string>
@@ -10,9 +10,11 @@
     <string name="master_title">Accessibility master switch</string>
     <string name="master_on">Remembered features are on</string>
     <string name="master_off">Everything is off</string>
-    <string name="master_on_hint">Switch off to remember the %1$s that are on now and turn them all off.</string>
-    <string name="master_off_hint">Switch on to bring back the %1$s you remembered.</string>
-    <string name="saved_none">Nothing is remembered yet. Turn on the features you need, then switch this off once and they will be.</string>
+    <string name="master_on_hint">Switch off to remember %1$s and turn everything off.</string>
+    <string name="master_off_hint">Switch on to bring back %1$s.</string>
+    <string name="scope_apps">the picked apps</string>
+    <string name="scope_both">%1$s plus the picked apps</string>
+    <string name="saved_none">Nothing is remembered yet. Turn on the settings you need, then switch this off once and they will be.</string>
     <string name="features_on_while_off">Some settings are on even though the switch is off. Switching off again will remember these instead.</string>
 
     <string name="permission_title">One-time setup needed</string>
@@ -22,15 +24,22 @@
     <string name="check_again">Check again</string>
     <string name="open_developer_options">Open developer options</string>
 
-    <string name="features_title">Individual settings</string>
+    <string name="features_title">Settings and apps</string>
+    <string name="list_intro">Tap a name to choose what the master switch controls. The switch on the right changes that setting now.</string>
     <string name="saved_badge">Remembered</string>
     <string name="set_up">Set up</string>
     <string name="needs_system_setup">This one can only be set up in the system settings first. It is remembered afterwards.</string>
 
-    <string name="feat_services">Screen reader and other services</string>
-    <string name="feat_services_hint">TalkBack, Sound Amplifier, Switch Access, Select to Speak</string>
-    <string name="feat_shortcut">Accessibility shortcut</string>
+    <string name="feat_apps">Installed apps</string>
+    <string name="feat_apps_hint">Apps that use accessibility, such as TalkBack. Picked one by one.</string>
+    <string name="apps_picked">Master switch controls %1$s</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="choose_apps_title">Apps the master switch controls</string>
+    <string name="choose_apps_none">No installed app uses accessibility.</string>
+    <string name="done">Done</string>
+
     <string name="feat_magnification">Magnification</string>
+    <string name="feat_shortcut">Accessibility shortcut</string>
     <string name="feat_bold">Bold text</string>
     <string name="feat_high_contrast">High contrast text</string>
     <string name="feat_inversion">Color inversion</string>
@@ -53,5 +62,9 @@
     <plurals name="settings_count">
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
+    </plurals>
+    <plurals name="apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
     </plurals>
 </resources>
