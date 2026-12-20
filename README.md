@@ -45,11 +45,22 @@ The app shows this command with a copy button until the permission is granted.
 
 Requires JDK 17 and an Android SDK; `local.properties` points at the SDK.
 
+## Tests
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Five tests pin down the one rule that matters: picked apps are the only ones ever turned on or off.
+
 ## Project layout
 
 | Path | Purpose |
 | --- | --- |
-| `app/src/main/java/com/cryptbrn/accessswitch/A11yController.kt` | Lists the apps, remembers the ticked ones, turns their accessibility on and off |
-| `.../MainActivity.kt` | The screen: master switch, app list, setup card |
+| `app/src/main/java/com/cryptbrn/accessswitch/A11yController.kt` | The rule (top of the file), listing the apps, remembering the ticked ones |
+| `.../A11yState.kt` | What the screen shows, kept current while the screen is open |
+| `.../MainActivity.kt`, `A11yApp.kt`, `Theme.kt` | The screen and its colors |
+| `.../AccessApp.kt` | One app with an accessibility service |
 | `.../MasterTileService.kt` | Quick Settings tile |
+| `app/src/test/.../ServicesTest.kt` | Tests for the rule |
 | `app/src/main/AndroidManifest.xml` | Permission, tile, and the declaration that lets the app see other apps' accessibility features |

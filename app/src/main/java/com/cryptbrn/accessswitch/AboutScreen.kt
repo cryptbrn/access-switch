@@ -1,0 +1,148 @@
+package com.cryptbrn.accessswitch
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.provider.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+
+private data class Version(val name: String, val code: Int)
+
+@Suppress("DEPRECATION")
+private fun versionOf(context: Context): Version {
+    val info = context.packageManager.getPackageInfo(context.packageName, 0)
+    return Version(info.versionName.orEmpty(), info.versionCode)
+}
+
+private fun iconOf(context: Context): Bitmap? {
+    val size = context.resources.getDimensionPixelSize(android.R.dimen.app_icon_size) * 2
+    return runCatching {
+        context.packageManager.getApplicationIcon(context.packageName).toBitmap(size, size)
+    }.getOrNull()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AboutScreen(permissionGranted: Boolean, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val version = remember { versionOf(context) }
+    val icon = remember { iconOf(context)?.let { BitmapPainter(it.asImageBitmap()) } }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.about_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.back),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (icon != null) {
+                Image(painter = icon, contentDescription = null, modifier = Modifier.size(88.dp))
+            }
+            Text(stringResource(R.string.app_full_name), style = MaterialTheme.typography.headlineSmall)
+            Text(
+                stringResource(R.string.about_version, version.name, version.code),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.about_tagline),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+
+            SectionTitle(R.string.about_how_title)
+            for (line in listOf(R.string.about_how_1, R.string.about_how_2, R.string.about_how_3)) {
+                BulletLine(stringResource(line))
+            }
+
+            SectionTitle(R.string.about_permission_title)
+            Text(
+                stringResource(
+                    if (permissionGranted) R.string.about_permission_ok else R.string.about_permission_missing
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (permissionGranted) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+            ) {
+                Text(stringResource(R.string.about_open_settings))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: Int) {
+    Text(
+        stringResource(title),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun BulletLine(text: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text("\u2022", style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
