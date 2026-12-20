@@ -14,17 +14,17 @@ class MasterTileService : TileService() {
     }
 
     override fun onClick() {
-        if (!controller.hasPermission()) {
+        if (!controller.hasPermission() || controller.pickedApps().isEmpty()) {
             openApp()
             return
         }
-        if (controller.masterOn) controller.turnOff() else controller.turnOn()
+        controller.setOn(!controller.isOn())
         render()
     }
 
     private fun render() {
         val tile = qsTile ?: return
-        val on = controller.hasPermission() && controller.masterOn
+        val on = controller.hasPermission() && controller.isOn()
         tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(R.string.tile_label)
         tile.contentDescription =

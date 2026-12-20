@@ -13,6 +13,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,13 +23,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -56,6 +57,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +70,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-class Notice(val id: Long, val outcome: Outcome, val alwaysShow: Boolean)
+class Notice(val id: Long, val ok: Boolean, val turnedOn: Boolean, val count: Int)
 
 class A11yState(context: Context) {
     private val appContext = context.applicationContext
@@ -81,33 +85,24 @@ class A11yState(context: Context) {
 
     var permission by mutableStateOf(false)
         private set
-    var masterOn by mutableStateOf(false)
+    var apps by mutableStateOf<List<AccessApp>>(emptyList())
         private set
-    var values by mutableStateOf<Map<SettingKey, String?>>(emptyMap())
+    var picked by mutableStateOf<Set<String>>(emptySet())
         private set
-    var saved by mutableStateOf<Map<SettingKey, String>>(emptyMap())
-        private set
-    var included by mutableStateOf<Set<String>>(emptySet())
-        private set
-    var includedApps by mutableStateOf<Set<String>>(emptySet())
-        private set
-    var enabledApps by mutableStateOf<Set<String>>(emptySet())
+    var enabled by mutableStateOf<Set<String>>(emptySet())
         private set
     var notice by mutableStateOf<Notice?>(null)
         private set
 
-    val installedApps: List<AppService> get() = controller.installedApps
-    val appsOn: Boolean get() = enabledApps.any { it in includedApps }
+    val allOn: Boolean get() = picked.isNotEmpty() && picked.all { it in enabled }
+    val anyOn: Boolean get() = picked.any { it in enabled }
 
     private var noticeCounter = 0L
 
     fun start() {
         if (observing) return
         observing = true
-        val resolver = appContext.contentResolver
-        for (uri in listOf(Settings.Secure.CONTENT_URI, Settings.System.CONTENT_URI, Settings.Global.CONTENT_URI)) {
-            resolver.registerContentObserver(uri, true, observer)
-        }
+        appContext.contentResolver.registerContentObserver(Settings.Secure.CONTENT_URI, true, observer)
         controller.prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         refresh()
     }
@@ -127,44 +122,20 @@ class A11yState(context: Context) {
 
     fun refresh() {
         permission = controller.hasPermission()
-        masterOn = controller.masterOn
-        values = if (permission) controller.readAll() else emptyMap()
-        saved = controller.saved()
-        included = controller.includedFeatures()
-        includedApps = controller.includedApps()
-        enabledApps = if (permission) controller.enabledApps() else emptySet()
+        apps = controller.installedApps
+        picked = controller.pickedApps()
+        enabled = if (permission) controller.enabledApps() else emptySet()
     }
 
     fun toggleMaster() {
-        val outcome = if (masterOn) controller.turnOff() else controller.turnOn()
-        notice = Notice(++noticeCounter, outcome, alwaysShow = true)
+        val turnOn = !allOn
+        val count = if (turnOn) picked - enabled else picked.intersect(enabled)
+        notice = Notice(++noticeCounter, controller.setOn(turnOn), turnOn, count.size)
         refresh()
     }
 
-    fun toggleFeature(feature: Feature) {
-        val outcome = controller.setFeature(feature, enabled = !feature.isOn(values))
-        notice = Notice(++noticeCounter, outcome, alwaysShow = false)
-        refresh()
-    }
-
-    fun setIncluded(feature: Feature, included: Boolean) {
-        controller.setFeatureIncluded(feature.id, included)
-        refresh()
-    }
-
-    fun toggleApps() {
-        val outcome = controller.setApps(!appsOn)
-        notice = Notice(++noticeCounter, outcome, alwaysShow = false)
-        refresh()
-    }
-
-    fun clearPickedApps() {
-        controller.clearIncludedApps()
-        refresh()
-    }
-
-    fun setAppIncluded(component: String, included: Boolean) {
-        controller.setAppIncluded(component, included)
+    fun setPicked(app: AccessApp, isPicked: Boolean) {
+        controller.setPicked(app.component, isPicked)
         refresh()
     }
 }
@@ -211,7 +182,7 @@ private fun AccessSwitchTheme(content: @Composable () -> Unit) {
 fun A11yApp(state: A11yState) {
     val snackbar = remember { SnackbarHostState() }
     val notice = state.notice
-    val noticeText = notice?.let { outcomeText(it.outcome, it.alwaysShow) }
+    val noticeText = notice?.let { noticeText(it) }
 
     LaunchedEffect(notice?.id) {
         if (noticeText != null) {
@@ -237,18 +208,20 @@ fun A11yApp(state: A11yState) {
             }
             MasterCard(state, enabled = state.permission)
             Text(
-                stringResource(R.string.features_title),
+                stringResource(R.string.apps_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
             Text(
-                stringResource(R.string.list_intro),
+                stringResource(R.string.apps_intro),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AppsRow(state, enabled = state.permission)
-            for (feature in FEATURES) {
-                FeatureRow(feature, state, enabled = state.permission)
+            if (state.apps.isEmpty()) {
+                Text(stringResource(R.string.apps_empty))
+            }
+            for (app in state.apps) {
+                AppRow(app, state, enabled = state.permission)
             }
         }
     }
@@ -309,216 +282,90 @@ private fun PermissionCard(onCheckAgain: () -> Unit) {
 
 @Composable
 private fun MasterCard(state: A11yState, enabled: Boolean) {
-    val anyOn = FEATURES.any { it.isOn(state.values) }
-
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.master_title), style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        stringResource(if (state.masterOn) R.string.master_on else R.string.master_off),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    stringResource(R.string.master_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Spacer(Modifier.width(16.dp))
-                Switch(checked = state.masterOn, onCheckedChange = { state.toggleMaster() }, enabled = enabled)
+                Switch(
+                    checked = state.allOn,
+                    onCheckedChange = { state.toggleMaster() },
+                    enabled = enabled && state.picked.isNotEmpty(),
+                )
             }
 
             Spacer(Modifier.height(12.dp))
-            val scope = when {
-                state.includedApps.isEmpty() -> pluralSettings(state.saved.size)
-                state.saved.isEmpty() -> stringResource(R.string.scope_apps)
-                else -> stringResource(R.string.scope_both, pluralSettings(state.saved.size))
+            val status = when {
+                state.picked.isEmpty() -> stringResource(R.string.status_none)
+                state.allOn -> stringResource(R.string.status_on)
+                state.anyOn -> stringResource(R.string.status_mixed)
+                else -> stringResource(R.string.status_off)
             }
-            val line = when {
-                state.saved.isEmpty() && state.includedApps.isEmpty() -> stringResource(R.string.saved_none)
-                state.masterOn -> stringResource(R.string.master_on_hint, scope)
-                else -> stringResource(R.string.master_off_hint, scope)
+            Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            val count = pluralApps(state.picked.size)
+            val hint = when {
+                state.picked.isEmpty() -> stringResource(R.string.hint_none)
+                state.allOn -> stringResource(R.string.hint_on, count)
+                state.anyOn -> stringResource(R.string.hint_mixed)
+                else -> stringResource(R.string.hint_off, count)
             }
-            Text(line, style = MaterialTheme.typography.bodyMedium)
-
-            if (!state.masterOn && anyOn) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.features_on_while_off),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
+            Text(hint, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
 @Composable
-private fun AppsRow(state: A11yState, enabled: Boolean) {
-    var choosing by remember { mutableStateOf(false) }
-    val picked = state.includedApps.isNotEmpty()
+private fun AppRow(app: AccessApp, state: A11yState, enabled: Boolean) {
+    val isPicked = app.component in state.picked
+    val isOn = app.component in state.enabled
+    val icon = remember(app.icon) { app.icon?.let { BitmapPainter(it.asImageBitmap()) } }
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .toggleable(
-                    value = picked,
-                    enabled = enabled,
-                    role = Role.Checkbox,
-                    onValueChange = { checked ->
-                        if (checked) choosing = true else state.clearPickedApps()
-                    },
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = picked, onCheckedChange = null, enabled = enabled)
-            Spacer(Modifier.width(8.dp))
-            Column {
-                Text(stringResource(R.string.feat_apps), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.feat_apps_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (picked) {
-                    Text(
-                        stringResource(
-                            R.string.apps_picked,
-                            pluralStringResource(R.plurals.apps_count, state.includedApps.size, state.includedApps.size),
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-        TextButton(enabled = enabled, onClick = { choosing = true }) {
-            Text(stringResource(R.string.choose_apps))
-        }
-        Switch(
-            checked = state.appsOn,
-            enabled = enabled && picked,
-            onCheckedChange = { state.toggleApps() },
-        )
-    }
-
-    if (choosing) {
-        AppsDialog(state, onDismiss = { choosing = false })
-    }
-}
-
-@Composable
-private fun AppsDialog(state: A11yState, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.choose_apps_title)) },
-        text = {
-            if (state.installedApps.isEmpty()) {
-                Text(stringResource(R.string.choose_apps_none))
-            } else {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    for (app in state.installedApps) {
-                        val checked = app.component in state.includedApps
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .toggleable(
-                                    value = checked,
-                                    role = Role.Checkbox,
-                                    onValueChange = { state.setAppIncluded(app.component, it) },
-                                ),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(checked = checked, onCheckedChange = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text(app.label)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) }
-        },
-    )
-}
-
-@Composable
-private fun FeatureRow(feature: Feature, state: A11yState, enabled: Boolean) {
-    val context = LocalContext.current
-    val included = feature.id in state.included
-    val on = feature.isOn(state.values)
-    val remembered = feature.isRemembered(state.saved)
-    val needsSetup = !on && !remembered && !feature.canSwitchOnByItself
-
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .toggleable(
-                    value = included,
-                    enabled = enabled,
-                    role = Role.Checkbox,
-                    onValueChange = { state.setIncluded(feature, it) },
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = included, onCheckedChange = null, enabled = enabled)
-            Spacer(Modifier.width(8.dp))
-            Column {
-                Text(stringResource(feature.title), style = MaterialTheme.typography.bodyLarge)
-                if (feature.hint != 0) {
-                    Text(
-                        stringResource(feature.hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (remembered) {
-                    Text(
-                        stringResource(R.string.saved_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-        if (needsSetup) {
-            TextButton(
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = isPicked,
                 enabled = enabled,
-                onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
-            ) {
-                Text(stringResource(R.string.set_up))
-            }
+                role = Role.Checkbox,
+                onValueChange = { state.setPicked(app, it) },
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Image(
+                painter = icon,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(40.dp),
+            )
+        } else {
+            Spacer(Modifier.size(40.dp))
         }
-        Switch(
-            checked = on,
-            enabled = enabled && !needsSetup,
-            onCheckedChange = { state.toggleFeature(feature) },
-        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(app.label, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(if (isOn) R.string.app_on else R.string.app_off),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Checkbox(checked = isPicked, onCheckedChange = null, enabled = enabled)
     }
 }
 
 @Composable
-private fun outcomeText(outcome: Outcome, alwaysShow: Boolean): String? = when (outcome) {
-    is Outcome.Changed -> buildString {
-        if (outcome.remembered > 0) {
-            append(stringResource(R.string.result_off, pluralSettings(outcome.remembered)))
-        }
-        if (outcome.restored > 0 && alwaysShow) {
-            append(stringResource(R.string.result_on, pluralSettings(outcome.restored)))
-        }
-        if (outcome.failed.isNotEmpty()) {
-            if (isNotEmpty()) append(' ')
-            append(stringResource(R.string.result_failures, pluralSettings(outcome.failed.size)))
-        }
-    }.takeIf { it.isNotEmpty() }
-
-    Outcome.NothingOn -> stringResource(R.string.result_nothing_on)
-    Outcome.NothingSaved -> stringResource(R.string.result_nothing_to_restore)
-    Outcome.NeedsSetup -> stringResource(R.string.needs_system_setup)
+private fun noticeText(notice: Notice): String = when {
+    !notice.ok -> stringResource(R.string.result_failed)
+    notice.turnedOn -> stringResource(R.string.result_on, pluralApps(notice.count))
+    else -> stringResource(R.string.result_off, pluralApps(notice.count))
 }
 
 @Composable
-private fun pluralSettings(count: Int): String =
-    pluralStringResource(R.plurals.settings_count, count, count)
+private fun pluralApps(count: Int): String =
+    pluralStringResource(R.plurals.apps_count, count, count)

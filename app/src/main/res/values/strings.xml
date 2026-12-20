@@ -4,65 +4,36 @@
     <string name="app_full_name">Accessibility Switcher</string>
 
     <string name="tile_label">Access Switch</string>
-    <string name="tile_state_on">Accessibility features on</string>
-    <string name="tile_state_off">Accessibility features off</string>
+    <string name="tile_state_on">Picked apps have accessibility on</string>
+    <string name="tile_state_off">Picked apps have accessibility off</string>
 
     <string name="master_title">Accessibility master switch</string>
-    <string name="master_on">Remembered features are on</string>
-    <string name="master_off">Everything is off</string>
-    <string name="master_on_hint">Switch off to remember %1$s and turn everything off.</string>
-    <string name="master_off_hint">Switch on to bring back %1$s.</string>
-    <string name="scope_apps">the picked apps</string>
-    <string name="scope_both">%1$s plus the picked apps</string>
-    <string name="saved_none">Nothing is remembered yet. Turn on the settings you need, then switch this off once and they will be.</string>
-    <string name="features_on_while_off">Some settings are on even though the switch is off. Switching off again will remember these instead.</string>
+    <string name="status_none">No apps picked yet</string>
+    <string name="status_on">Picked apps are on</string>
+    <string name="status_mixed">Some picked apps are on</string>
+    <string name="status_off">Picked apps are off</string>
+    <string name="hint_none">Pick the apps below. The switch then turns their accessibility on and off together.</string>
+    <string name="hint_on">Switch off to turn off the accessibility of %1$s.</string>
+    <string name="hint_mixed">Switch on to turn on the rest, or off to turn off the ones that are on.</string>
+    <string name="hint_off">Switch on to turn on the accessibility of %1$s.</string>
+
+    <string name="apps_title">Apps</string>
+    <string name="apps_intro">Tick the apps the master switch controls. Other apps are never changed.</string>
+    <string name="apps_empty">No installed app uses accessibility.</string>
+    <string name="app_on">Accessibility on</string>
+    <string name="app_off">Accessibility off</string>
 
     <string name="permission_title">One-time setup needed</string>
-    <string name="permission_body">Android only lets an app change accessibility settings with a special permission, and it has no popup for it. Connect the phone to a computer with USB debugging on, then run this command once. After that the app works on its own.</string>
+    <string name="permission_body">Android only lets an app change accessibility with a special permission, and it has no popup for it. Connect the phone to a computer with USB debugging on, then run this command once. After that the app works on its own.</string>
     <string name="permission_command">adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="copy_command">Copy command</string>
     <string name="check_again">Check again</string>
     <string name="open_developer_options">Open developer options</string>
 
-    <string name="features_title">Settings and apps</string>
-    <string name="list_intro">Tap a name to choose what the master switch controls. The switch on the right changes that setting now.</string>
-    <string name="saved_badge">Remembered</string>
-    <string name="set_up">Set up</string>
-    <string name="needs_system_setup">This one can only be set up in the system settings first. It is remembered afterwards.</string>
+    <string name="result_on">On. %1$s turned on.</string>
+    <string name="result_off">Off. %1$s turned off.</string>
+    <string name="result_failed">The phone refused the change. Check the permission.</string>
 
-    <string name="feat_apps">Installed apps</string>
-    <string name="feat_apps_hint">Apps that use accessibility, such as TalkBack. Picked one by one.</string>
-    <string name="apps_picked">Master switch controls %1$s</string>
-    <string name="choose_apps">Choose apps</string>
-    <string name="choose_apps_title">Apps the master switch controls</string>
-    <string name="choose_apps_none">No installed app uses accessibility.</string>
-    <string name="done">Done</string>
-
-    <string name="feat_magnification">Magnification</string>
-    <string name="feat_shortcut">Accessibility shortcut</string>
-    <string name="feat_bold">Bold text</string>
-    <string name="feat_high_contrast">High contrast text</string>
-    <string name="feat_inversion">Color inversion</string>
-    <string name="feat_color_correction">Color correction</string>
-    <string name="feat_captions">Captions</string>
-    <string name="feat_autoclick">Autoclick</string>
-    <string name="feat_timeout">Time to take action</string>
-    <string name="feat_mono">Mono audio</string>
-    <string name="feat_balance">Audio balance</string>
-    <string name="feat_animations">Remove animations</string>
-    <string name="feat_font">Font size</string>
-    <string name="feat_display_size">Display size</string>
-
-    <string name="result_off">Off. %1$s remembered.</string>
-    <string name="result_on">On. %1$s restored.</string>
-    <string name="result_failures">%1$s could not be changed on this phone.</string>
-    <string name="result_nothing_on">Nothing was on, so the remembered set was kept as it was.</string>
-    <string name="result_nothing_to_restore">Nothing is remembered yet, so there was nothing to turn on.</string>
-
-    <plurals name="settings_count">
-        <item quantity="one">%d setting</item>
-        <item quantity="other">%d settings</item>
-    </plurals>
     <plurals name="apps_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

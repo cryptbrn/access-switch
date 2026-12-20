@@ -4,6 +4,13 @@
     <!-- No popup for this: grant once with adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
+    <!-- Android 11+: without this, other apps' accessibility services stay invisible. -->
+    <queries>
+        <intent>
+            <action android:name="android.accessibilityservice.AccessibilityService" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
