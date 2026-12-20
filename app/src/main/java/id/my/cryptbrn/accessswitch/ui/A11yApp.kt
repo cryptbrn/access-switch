@@ -76,12 +76,15 @@ fun A11yApp(state: A11yState) {
 
     val snackbar = remember { SnackbarHostState() }
     val notice = state.notice
-    val noticeText = notice?.let { noticeText(it) }
+    var message: String? = null
+    if (notice != null) {
+        message = noticeText(notice)
+    }
 
     LaunchedEffect(notice?.id) {
-        if (noticeText != null) {
+        if (message != null) {
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(noticeText)
+            snackbar.showSnackbar(message)
         }
     }
 
@@ -205,20 +208,24 @@ private fun MasterCard(state: A11yState, enabled: Boolean) {
             }
 
             Spacer(Modifier.height(12.dp))
-            val status = when {
-                state.picked.isEmpty() -> stringResource(R.string.status_none)
-                state.allOn -> stringResource(R.string.status_on)
-                state.anyOn -> stringResource(R.string.status_mixed)
-                else -> stringResource(R.string.status_off)
+            var status = stringResource(R.string.status_off)
+            if (state.picked.isEmpty()) {
+                status = stringResource(R.string.status_none)
+            } else if (state.allOn) {
+                status = stringResource(R.string.status_on)
+            } else if (state.anyOn) {
+                status = stringResource(R.string.status_mixed)
             }
             Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             val count = pluralApps(state.picked.size)
-            val hint = when {
-                state.picked.isEmpty() -> stringResource(R.string.hint_none)
-                state.allOn -> stringResource(R.string.hint_on, count)
-                state.anyOn -> stringResource(R.string.hint_mixed)
-                else -> stringResource(R.string.hint_off, count)
+            var hint = stringResource(R.string.hint_off, count)
+            if (state.picked.isEmpty()) {
+                hint = stringResource(R.string.hint_none)
+            } else if (state.allOn) {
+                hint = stringResource(R.string.hint_on, count)
+            } else if (state.anyOn) {
+                hint = stringResource(R.string.hint_mixed)
             }
             Text(hint, style = MaterialTheme.typography.bodyMedium)
         }
@@ -229,7 +236,7 @@ private fun MasterCard(state: A11yState, enabled: Boolean) {
 private fun AppRow(app: AccessApp, state: A11yState, enabled: Boolean) {
     val isPicked = app.component in state.picked
     val isOn = app.component in state.enabled
-    val icon = remember(app.icon) { app.icon?.let { BitmapPainter(it.asImageBitmap()) } }
+    val icon = remember(app.icon) { iconPainterOf(app) }
 
     Row(
         modifier = Modifier
@@ -255,8 +262,12 @@ private fun AppRow(app: AccessApp, state: A11yState, enabled: Boolean) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(app.label, style = MaterialTheme.typography.bodyLarge)
+            var stateText = R.string.app_off
+            if (isOn) {
+                stateText = R.string.app_on
+            }
             Text(
-                stringResource(if (isOn) R.string.app_on else R.string.app_off),
+                stringResource(stateText),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -265,21 +276,26 @@ private fun AppRow(app: AccessApp, state: A11yState, enabled: Boolean) {
     }
 }
 
-@Composable
-private fun noticeText(notice: Notice): String = when {
-    !notice.ok -> stringResource(R.string.result_failed)
-    notice.turnedOn -> stringResource(R.string.result_on, pluralApps(notice.count))
-    else -> stringResource(R.string.result_off, pluralApps(notice.count))
-}
-
-@Composable
-private fun pluralApps(count: Int): String =
-    pluralStringResource(R.plurals.apps_count, count, count)
-
 private fun iconPainterOf(app: AccessApp): BitmapPainter? {
     val bitmap = app.icon
     if (bitmap == null) {
         return null
     }
     return BitmapPainter(bitmap.asImageBitmap())
+}
+
+@Composable
+private fun noticeText(notice: Notice): String {
+    if (!notice.ok) {
+        return stringResource(R.string.result_failed)
+    }
+    if (notice.turnedOn) {
+        return stringResource(R.string.result_on, pluralApps(notice.count))
+    }
+    return stringResource(R.string.result_off, pluralApps(notice.count))
+}
+
+@Composable
+private fun pluralApps(count: Int): String {
+    return pluralStringResource(R.plurals.apps_count, count, count)
 }

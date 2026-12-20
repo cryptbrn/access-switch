@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,9 +56,20 @@ private fun versionOf(context: Context): Version {
 
 private fun iconOf(context: Context): Bitmap? {
     val size = context.resources.getDimensionPixelSize(android.R.dimen.app_icon_size) * 2
-    return runCatching {
-        context.packageManager.getApplicationIcon(context.packageName).toBitmap(size, size)
-    }.getOrNull()
+    try {
+        val drawable = context.packageManager.getApplicationIcon(context.packageName)
+        return drawable.toBitmap(size, size)
+    } catch (e: Exception) {
+        return null
+    }
+}
+
+private fun iconPainterOf(context: Context): BitmapPainter? {
+    val bitmap = iconOf(context)
+    if (bitmap == null) {
+        return null
+    }
+    return BitmapPainter(bitmap.asImageBitmap())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,7 +77,7 @@ private fun iconOf(context: Context): Bitmap? {
 fun AboutScreen(permissionGranted: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
     val version = remember { versionOf(context) }
-    val icon = remember { iconOf(context)?.let { BitmapPainter(it.asImageBitmap()) } }
+    val icon = remember { iconPainterOf(context) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -113,16 +125,16 @@ fun AboutScreen(permissionGranted: Boolean, onBack: () -> Unit) {
             }
 
             SectionTitle(R.string.about_permission_title)
+            var permissionText = R.string.about_permission_ok
+            var permissionColor = MaterialTheme.colorScheme.onSurfaceVariant
+            if (!permissionGranted) {
+                permissionText = R.string.about_permission_missing
+                permissionColor = MaterialTheme.colorScheme.error
+            }
             Text(
-                stringResource(
-                    if (permissionGranted) R.string.about_permission_ok else R.string.about_permission_missing
-                ),
+                stringResource(permissionText),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (permissionGranted) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
+                color = permissionColor,
             )
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
@@ -157,6 +169,30 @@ fun AboutScreen(permissionGranted: Boolean, onBack: () -> Unit) {
 }
 
 @Composable
+private fun TextLink(url: String, label: String) {
+    val context = LocalContext.current
+    val primary = MaterialTheme.colorScheme.primary
+    val link = remember(url, label, primary) {
+        buildAnnotatedString {
+            withLink(
+                LinkAnnotation.Url(
+                    url = url,
+                    styles = TextLinkStyles(style = SpanStyle(color = primary)),
+                    linkInteractionListener = {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        } catch (e: Exception) {
+                            Log.d("AccessSwitch", "Could not open $url")
+                        }
+                    },
+                )
+            ) { append(label) }
+        }
+    }
+    Text(link, style = MaterialTheme.typography.bodyLarge)
+}
+
+@Composable
 private fun SectionTitle(title: Int) {
     Text(
         stringResource(title),
@@ -174,24 +210,4 @@ private fun BulletLine(text: String) {
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
-}
-
-@Composable
-private fun TextLink(url: String, label: String) {
-    val context = LocalContext.current
-    val primary = MaterialTheme.colorScheme.primary
-    val link = remember(url, label, primary) {
-        buildAnnotatedString {
-            withLink(
-                LinkAnnotation.Url(
-                    url = url,
-                    styles = TextLinkStyles(style = SpanStyle(color = primary)),
-                    linkInteractionListener = {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                    },
-                )
-            ) { append(label) }
-        }
-    }
-    Text(link, style = MaterialTheme.typography.bodyLarge)
 }

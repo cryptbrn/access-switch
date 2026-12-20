@@ -22,9 +22,15 @@ class A11yState(context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val refreshSoon = Runnable { refresh() }
     private val observer = object : ContentObserver(handler) {
-        override fun onChange(selfChange: Boolean) = refreshLater()
+        override fun onChange(selfChange: Boolean) {
+            refreshLater()
+        }
     }
-    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> refreshLater() }
+    private val prefsListener = object : SharedPreferences.OnSharedPreferenceChangeListener {
+        override fun onSharedPreferenceChanged(prefs: SharedPreferences, key: String?) {
+            refreshLater()
+        }
+    }
     private var observing = false
 
     var permission by mutableStateOf(false)
@@ -38,13 +44,22 @@ class A11yState(context: Context) {
     var notice by mutableStateOf<Notice?>(null)
         private set
 
-    val allOn: Boolean get() = isAllOn(picked, enabled)
-    val anyOn: Boolean get() = isAnyOn(picked, enabled)
+    val allOn: Boolean
+        get() {
+            return isAllOn(picked, enabled)
+        }
+
+    val anyOn: Boolean
+        get() {
+            return isAnyOn(picked, enabled)
+        }
 
     private var noticeCounter = 0L
 
     fun start() {
-        if (observing) return
+        if (observing) {
+            return
+        }
         observing = true
         val setting = Settings.Secure.getUriFor(A11yController.ENABLED_SERVICES)
         appContext.contentResolver.registerContentObserver(setting, false, observer)
@@ -53,7 +68,9 @@ class A11yState(context: Context) {
     }
 
     fun stop() {
-        if (!observing) return
+        if (!observing) {
+            return
+        }
         observing = false
         appContext.contentResolver.unregisterContentObserver(observer)
         controller.prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
@@ -69,13 +86,24 @@ class A11yState(context: Context) {
         permission = controller.hasPermission()
         apps = controller.installedApps()
         picked = controller.pickedApps()
-        enabled = if (permission) controller.enabledApps() else emptySet()
+        var currentlyEnabled = emptySet<String>()
+        if (permission) {
+            currentlyEnabled = controller.enabledApps()
+        }
+        enabled = currentlyEnabled
     }
 
     fun toggleMaster() {
         val turnOn = !allOn
-        val count = if (turnOn) picked - enabled else picked.intersect(enabled)
-        notice = Notice(++noticeCounter, controller.setOn(turnOn), turnOn, count.size)
+        var count = emptySet<String>()
+        if (turnOn) {
+            count = picked - enabled
+        } else {
+            count = picked.intersect(enabled)
+        }
+        val ok = controller.setOn(turnOn)
+        noticeCounter = noticeCounter + 1
+        notice = Notice(noticeCounter, ok, turnOn, count.size)
         refresh()
     }
 

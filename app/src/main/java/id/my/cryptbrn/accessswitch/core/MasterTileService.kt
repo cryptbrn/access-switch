@@ -24,19 +24,34 @@ class MasterTileService : TileService() {
     }
 
     private fun render() {
-        val tile = qsTile ?: return
-        val on = controller.hasPermission() && controller.isOn()
-        tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        val tile = qsTile
+        if (tile == null) {
+            return
+        }
+        var on = false
+        if (controller.hasPermission() && controller.isOn()) {
+            on = true
+        }
+        if (on) {
+            tile.state = Tile.STATE_ACTIVE
+        } else {
+            tile.state = Tile.STATE_INACTIVE
+        }
         tile.label = getString(R.string.tile_label)
-        tile.contentDescription =
-            getString(if (on) R.string.tile_state_on else R.string.tile_state_off)
+        var description = R.string.tile_state_off
+        if (on) {
+            description = R.string.tile_state_on
+        }
+        tile.contentDescription = getString(description)
         tile.updateTile()
     }
 
     private fun openApp() {
         val intent = packageManager.getLaunchIntentForPackage(packageName)
-            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            ?: return
+        if (intent == null) {
+            return
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startActivityAndCollapse(
                 PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
