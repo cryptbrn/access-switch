@@ -1,0 +1,1 @@
+First release. Tick the apps the master switch controls, then turn their accessibility off and on with one tap from Quick Settings or from the app.

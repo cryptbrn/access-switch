@@ -1,0 +1,26 @@
+Some apps refuse to open while accessibility services are running. Several banking apps in Indonesia ask you to switch accessibility off first, and the setting for that is buried several screens deep in the phone.
+
+Access Switch puts that switch one swipe away, in the Quick Settings panel: switch off, open the banking app, then switch back on when you are done.
+
+<b>How it works</b>
+
+- The app lists every installed app that has an accessibility feature, such as Bitwarden, Fluid Navigation Gestures, KDE Connect, Kvaesitso or TalkBack.
+- Tick the apps the master switch should control.
+- Switch off turns the accessibility of the ticked apps off. Switch on turns it back on.
+- Apps you did not tick are never changed.
+- The same switch is in the app and as a Quick Settings tile. Add "Access Switch" once from the edit screen of Quick Settings.
+
+<b>One-time setup</b>
+
+Android has no popup for the permission the app needs. It is granted once from a computer with USB debugging on (in Developer options):
+
+adb shell pm grant id.my.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS
+
+The app shows this command with a copy button until the permission is granted. Uninstalling the app removes the permission and the ticked apps, so both have to be done again afterwards.
+
+<b>Good to know</b>
+
+- Needs Android 8.0 or newer. On Android 12 and up, the colors follow the wallpaper.
+- The ticked apps stay as you left them, also after a restart.
+- The app has no internet permission. Nothing leaves the phone.
+- Free and open source, under the GNU General Public License v3.0 or later. Source code: https://github.com/cryptbrn/access-switch
