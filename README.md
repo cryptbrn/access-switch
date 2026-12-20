@@ -21,6 +21,12 @@ fit at large text sizes.
 The same switch exists in two places: the app, and a Quick Settings tile (add "Access Switch" once from
 the edit screen of Quick Settings).
 
+## Screenshots
+
+| The app | The tile in Quick Settings | About |
+| --- | --- | --- |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The main screen: the master switch is on and three apps are ticked" width="250"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The Access Switch tile at the top left of the Quick Settings panel" width="250"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="The About page" width="250"> |
+
 ## Install
 
 Download the APK from the **Releases** page of the repository and install it on the phone, either by
