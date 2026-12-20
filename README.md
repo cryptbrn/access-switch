@@ -2,6 +2,11 @@
 
 One switch that turns the accessibility of your chosen apps on and off together.
 
+Some apps refuse to open while accessibility services are running. Several banking apps in Indonesia ask
+you to switch accessibility off first, and the setting for that is buried several screens deep in the
+phone. With this app it is one tap in the Quick Settings panel: switch off, open the banking app, then
+switch back on when you are done.
+
 Under the app icon and on the Quick Settings tile it is called **Access Switch**, which is short enough to
 fit at large text sizes.
 
