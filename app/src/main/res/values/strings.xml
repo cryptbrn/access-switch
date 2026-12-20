@@ -25,7 +25,7 @@
 
     <string name="permission_title">One-time setup needed</string>
     <string name="permission_body">Android only lets an app change accessibility with a special permission, and it has no popup for it. Connect the phone to a computer with USB debugging on, then run this command once. After that the app works on its own.</string>
-    <string name="permission_command">adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="permission_command">adb shell pm grant id.my.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="copy_command">Copy command</string>
     <string name="check_again">Check again</string>
     <string name="open_developer_options">Open developer options</string>
@@ -46,6 +46,11 @@
     <string name="about_permission_ok">Granted. The app can switch accessibility.</string>
     <string name="about_permission_missing">Not granted yet. The main screen shows how to grant it.</string>
     <string name="about_open_settings">Open system accessibility settings</string>
+    <string name="about_developer_title">Developer</string>
+    <string name="about_developer_name">Made by %1$s</string>
+    <string name="developer_name" translatable="false">Cryptbrn</string>
+    <string name="developer_website" translatable="false">https://cryptbrn.my.id</string>
+    <string name="developer_website_label" translatable="false">cryptbrn.my.id</string>
 
     <plurals name="apps_count">
         <item quantity="one">%d app</item>

@@ -32,7 +32,7 @@ for it. It is granted once from a computer:
 4. Grant the permission once:
 
    ```bash
-   adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS
+   adb shell pm grant id.my.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS
    ```
 
 The app shows this command with a copy button until the permission is granted.
@@ -57,10 +57,14 @@ Five tests pin down the one rule that matters: picked apps are the only ones eve
 
 | Path | Purpose |
 | --- | --- |
-| `app/src/main/java/com/cryptbrn/accessswitch/A11yController.kt` | The rule (top of the file), listing the apps, remembering the ticked ones |
-| `.../A11yState.kt` | What the screen shows, kept current while the screen is open |
-| `.../MainActivity.kt`, `A11yApp.kt`, `AboutScreen.kt`, `Theme.kt` | The screen, the About page and the colors |
-| `.../AccessApp.kt` | One app with an accessibility service |
-| `.../MasterTileService.kt` | Quick Settings tile |
-| `app/src/test/.../ServicesTest.kt` | Tests for the rule |
+| `app/src/main/java/id/my/cryptbrn/accessswitch/core/A11yController.kt` | The rule (top of the file), listing the apps, remembering the ticked ones, switching |
+| `.../core/AccessApp.kt` | One app with an accessibility service |
+| `.../core/MasterTileService.kt` | Quick Settings tile |
+| `.../ui/A11yState.kt` | What the screen shows, kept current while the screen is open |
+| `.../ui/MainActivity.kt`, `A11yApp.kt`, `AboutScreen.kt`, `Theme.kt` | The screens and the colors |
+| `app/src/test/.../core/ServicesTest.kt` | Tests for the rule |
 | `app/src/main/AndroidManifest.xml` | Permission, tile, and the declaration that lets the app see other apps' accessibility features |
+
+The package is `id.my.cryptbrn`, the reverse of cryptbrn.my.id, with `accessswitch` for this app.
+Inside it, `core` holds everything that works without a screen and `ui` holds the screens; `core` never
+depends on `ui`.

@@ -1,4 +1,4 @@
-package com.cryptbrn.accessswitch
+package id.my.cryptbrn.accessswitch.ui
 
 import android.content.ClipData
 import android.content.Intent
@@ -58,6 +58,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import id.my.cryptbrn.accessswitch.R
+import id.my.cryptbrn.accessswitch.core.AccessApp
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

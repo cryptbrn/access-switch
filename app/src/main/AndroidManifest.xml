@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No popup for this: grant once with adb shell pm grant com.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS -->
+    <!-- No popup for this: grant once with adb shell pm grant id.my.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <!-- Android 11+: without this, other apps' accessibility services stay invisible. -->
@@ -19,7 +19,7 @@
         android:theme="@style/Theme.AccessSwitch">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,7 +28,7 @@
         </activity>
 
         <service
-            android:name=".MasterTileService"
+            android:name=".core.MasterTileService"
             android:exported="true"
             android:icon="@drawable/ic_accessibility"
             android:label="@string/tile_label"

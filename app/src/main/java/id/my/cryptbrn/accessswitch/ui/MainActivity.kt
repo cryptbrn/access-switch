@@ -1,4 +1,4 @@
-package com.cryptbrn.accessswitch
+package id.my.cryptbrn.accessswitch.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

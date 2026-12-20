@@ -1,10 +1,11 @@
-package com.cryptbrn.accessswitch
+package id.my.cryptbrn.accessswitch.core
 
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import id.my.cryptbrn.accessswitch.R
 
 class MasterTileService : TileService() {
     private val controller by lazy { A11yController(this) }

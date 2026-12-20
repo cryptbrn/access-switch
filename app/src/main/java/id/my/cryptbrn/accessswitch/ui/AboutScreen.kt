@@ -1,8 +1,9 @@
-package com.cryptbrn.accessswitch
+package id.my.cryptbrn.accessswitch.ui
 
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -34,9 +35,15 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import id.my.cryptbrn.accessswitch.R
 
 private data class Version(val name: String, val code: Int)
 
@@ -123,6 +130,17 @@ fun AboutScreen(permissionGranted: Boolean, onBack: () -> Unit) {
             ) {
                 Text(stringResource(R.string.about_open_settings))
             }
+
+            SectionTitle(R.string.about_developer_title)
+            Text(
+                stringResource(R.string.about_developer_name, stringResource(R.string.developer_name)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextLink(
+                url = stringResource(R.string.developer_website),
+                label = stringResource(R.string.developer_website_label),
+            )
         }
     }
 }
@@ -145,4 +163,24 @@ private fun BulletLine(text: String) {
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
+}
+
+@Composable
+private fun TextLink(url: String, label: String) {
+    val context = LocalContext.current
+    val primary = MaterialTheme.colorScheme.primary
+    val link = remember(url, label, primary) {
+        buildAnnotatedString {
+            withLink(
+                LinkAnnotation.Url(
+                    url = url,
+                    styles = TextLinkStyles(style = SpanStyle(color = primary)),
+                    linkInteractionListener = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    },
+                )
+            ) { append(label) }
+        }
+    }
+    Text(link, style = MaterialTheme.typography.bodyLarge)
 }

@@ -1,4 +1,4 @@
-package com.cryptbrn.accessswitch
+package id.my.cryptbrn.accessswitch.core
 
 import android.Manifest
 import android.content.ComponentName

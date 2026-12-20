@@ -1,4 +1,4 @@
-package com.cryptbrn.accessswitch
+package id.my.cryptbrn.accessswitch.ui
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -9,6 +9,10 @@ import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import id.my.cryptbrn.accessswitch.core.A11yController
+import id.my.cryptbrn.accessswitch.core.AccessApp
+import id.my.cryptbrn.accessswitch.core.isAllOn
+import id.my.cryptbrn.accessswitch.core.isAnyOn
 
 class Notice(val id: Long, val ok: Boolean, val turnedOn: Boolean, val count: Int)
 
