@@ -16,6 +16,15 @@ fit at large text sizes.
 The same switch exists in two places: the app, and a Quick Settings tile (add "Access Switch" once from
 the edit screen of Quick Settings).
 
+## Install
+
+Download the APK from the **Releases** page of the repository and install it on the phone, either by
+opening the file on the phone or from a computer:
+
+```bash
+adb install app-release.apk
+```
+
 ## One-time setup
 
 Android only lets an app change another app's accessibility with a special permission, and it has no popup
@@ -23,27 +32,54 @@ for it. It is granted once from a computer:
 
 1. On the phone, open **Settings > About phone** and tap **Build number** seven times.
 2. Open **Developer options** and turn on **USB debugging**.
-3. Connect the phone to the computer and install the app:
-
-   ```bash
-   adb install app/build/outputs/apk/debug/app-debug.apk
-   ```
-
-4. Grant the permission once:
+3. Connect the phone to the computer and run:
 
    ```bash
    adb shell pm grant id.my.cryptbrn.accessswitch android.permission.WRITE_SECURE_SETTINGS
    ```
 
-The app shows this command with a copy button until the permission is granted.
+The app shows this command with a copy button until the permission is granted. Uninstalling the app
+removes the permission and the ticked apps, so both have to be done again afterwards.
 
 ## Build
+
+Requires JDK 17 and an Android SDK; `local.properties` points at the SDK.
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-Requires JDK 17 and an Android SDK; `local.properties` points at the SDK.
+The debug build lands in `app/build/outputs/apk/debug/`. It is signed with the debug key and is fine for
+your own phone.
+
+### Build a release
+
+Release builds are signed with your own key, so keep that key: an update of the app has to be signed with
+the same one.
+
+1. Create a key (once):
+
+   ```bash
+   keytool -genkey -v -keystore release.jks -alias accessswitch -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Create `keystore.properties` next to `gradle.properties`:
+
+   ```properties
+   storeFile=release.jks
+   storePassword=the store password
+   keyAlias=accessswitch
+   keyPassword=the key password
+   ```
+
+3. Build:
+
+   ```bash
+   ./gradlew assembleRelease
+   ```
+
+The signed APK lands in `app/build/outputs/apk/release/app-release.apk`. Without `keystore.properties`
+the build still works but leaves the APK unsigned. The key and the properties file are ignored by git.
 
 ## Tests
 

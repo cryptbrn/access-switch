@@ -9,7 +9,11 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Build output and signing keys are never committed.
 *.apk
 *.aab
+*.jks
 *.keystore
 !debug.keystore
+/keystore.properties
