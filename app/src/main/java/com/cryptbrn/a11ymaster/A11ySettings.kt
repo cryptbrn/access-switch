@@ -39,8 +39,8 @@ class SettingKey(
 
 data class Feature(
     val id: String,
-    @StringRes val title: Int,
-        @StringRes val hint: Int,
+    @param:StringRes val title: Int,
+        @param:StringRes val hint: Int,
     val keys: List<SettingKey>,
 ) {
     fun isOn(values: Map<SettingKey, String?>): Boolean = keys.any { !it.isOff(values[it]) }

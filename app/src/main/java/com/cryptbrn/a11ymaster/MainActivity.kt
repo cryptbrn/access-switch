@@ -1,5 +1,6 @@
 package com.cryptbrn.a11ymaster
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -38,16 +39,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 class Notice(val id: Long, val outcome: Outcome, val alwaysShow: Boolean)
 
@@ -151,7 +154,8 @@ fun A11yApp(state: A11yState) {
 @Composable
 private fun PermissionCard(onCheckAgain: () -> Unit) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val command = stringResource(R.string.permission_command)
 
     Card(Modifier.fillMaxWidth()) {
@@ -180,7 +184,11 @@ private fun PermissionCard(onCheckAgain: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { clipboard.setText(AnnotatedString(command)) }) {
+                Button(onClick = {
+                    scope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("adb", command)))
+                    }
+                }) {
                     Text(stringResource(R.string.copy_command))
                 }
                 OutlinedButton(onClick = onCheckAgain) {
