@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Accessibility Master</string>
+
+    <string name="tile_label">A11y master</string>
+    <string name="tile_state_on">Accessibility features on</string>
+    <string name="tile_state_off">Accessibility features off</string>
+
+    <string name="master_title">Accessibility master switch</string>
+    <string name="master_on">Remembered features are on</string>
+    <string name="master_off">Everything is off</string>
+    <string name="master_on_hint">Switch off to remember the %1$s that are on now and turn them all off.</string>
+    <string name="master_off_hint">Switch on to bring back the %1$s you remembered.</string>
+    <string name="saved_none">Nothing is remembered yet. Turn on the features you need, then switch this off once and they will be.</string>
+    <string name="features_on_while_off">Some settings are on even though the switch is off. Switching off again will remember these instead.</string>
+
+    <string name="permission_title">One-time setup needed</string>
+    <string name="permission_body">Android only lets an app change accessibility settings with a special permission, and it has no popup for it. Connect the phone to a computer with USB debugging on, then run this command once. After that the app works on its own.</string>
+    <string name="permission_command">adb shell pm grant com.cryptbrn.a11ymaster android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="copy_command">Copy command</string>
+    <string name="check_again">Check again</string>
+    <string name="open_developer_options">Open developer options</string>
+
+    <string name="features_title">Individual settings</string>
+    <string name="saved_badge">Remembered</string>
+    <string name="set_up">Set up</string>
+    <string name="needs_system_setup">This one can only be set up in the system settings first. It is remembered afterwards.</string>
+
+    <string name="feat_services">Screen reader and other services</string>
+    <string name="feat_services_hint">TalkBack, Sound Amplifier, Switch Access, Select to Speak</string>
+    <string name="feat_shortcut">Accessibility shortcut</string>
+    <string name="feat_magnification">Magnification</string>
+    <string name="feat_bold">Bold text</string>
+    <string name="feat_high_contrast">High contrast text</string>
+    <string name="feat_inversion">Color inversion</string>
+    <string name="feat_color_correction">Color correction</string>
+    <string name="feat_captions">Captions</string>
+    <string name="feat_autoclick">Autoclick</string>
+    <string name="feat_timeout">Time to take action</string>
+    <string name="feat_mono">Mono audio</string>
+    <string name="feat_balance">Audio balance</string>
+    <string name="feat_animations">Remove animations</string>
+    <string name="feat_font">Font size</string>
+    <string name="feat_display_size">Display size</string>
+
+    <string name="result_off">Off. %1$s remembered.</string>
+    <string name="result_on">On. %1$s restored.</string>
+    <string name="result_failures">%1$s could not be changed on this phone.</string>
+    <string name="result_nothing_on">Nothing was on, so the remembered set was kept as it was.</string>
+    <string name="result_nothing_to_restore">Nothing is remembered yet, so there was nothing to turn on.</string>
+
+    <plurals name="settings_count">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
+</resources>
