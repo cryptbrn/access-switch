@@ -59,7 +59,7 @@ Five tests pin down the one rule that matters: picked apps are the only ones eve
 | --- | --- |
 | `app/src/main/java/com/cryptbrn/accessswitch/A11yController.kt` | The rule (top of the file), listing the apps, remembering the ticked ones |
 | `.../A11yState.kt` | What the screen shows, kept current while the screen is open |
-| `.../MainActivity.kt`, `A11yApp.kt`, `Theme.kt` | The screen and its colors |
+| `.../MainActivity.kt`, `A11yApp.kt`, `AboutScreen.kt`, `Theme.kt` | The screen, the About page and the colors |
 | `.../AccessApp.kt` | One app with an accessibility service |
 | `.../MasterTileService.kt` | Quick Settings tile |
 | `app/src/test/.../ServicesTest.kt` | Tests for the rule |

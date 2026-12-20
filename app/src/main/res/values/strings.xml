@@ -34,6 +34,19 @@
     <string name="result_off">Off. %1$s turned off.</string>
     <string name="result_failed">The phone refused the change. Check the permission.</string>
 
+    <string name="about_title">About</string>
+    <string name="back">Back</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_tagline">Turns the accessibility of your chosen apps on and off together.</string>
+    <string name="about_how_title">How it works</string>
+    <string name="about_how_1">Tick the apps the master switch controls.</string>
+    <string name="about_how_2">Switch off turns their accessibility off. Switch on turns it back on.</string>
+    <string name="about_how_3">Apps you did not tick are never changed.</string>
+    <string name="about_permission_title">Permission</string>
+    <string name="about_permission_ok">Granted. The app can switch accessibility.</string>
+    <string name="about_permission_missing">Not granted yet. The main screen shows how to grant it.</string>
+    <string name="about_open_settings">Open system accessibility settings</string>
+
     <plurals name="apps_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

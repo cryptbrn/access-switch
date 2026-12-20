@@ -66,7 +66,7 @@ class A11yController(context: Context) {
 
     fun isOn(): Boolean = isAllOn(pickedApps(), enabledApps())
 
-        /** @return false when the phone refused the change. */
+            /** @return false when the phone refused the change. */
     fun setOn(on: Boolean): Boolean {
         val picked = pickedApps()
         if (picked.isEmpty()) return true
