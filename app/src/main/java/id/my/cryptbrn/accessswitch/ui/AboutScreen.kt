@@ -141,6 +141,17 @@ fun AboutScreen(permissionGranted: Boolean, onBack: () -> Unit) {
                 url = stringResource(R.string.developer_website),
                 label = stringResource(R.string.developer_website_label),
             )
+
+            SectionTitle(R.string.about_license_title)
+            Text(
+                stringResource(R.string.about_license_name),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextLink(
+                url = stringResource(R.string.license_url),
+                label = stringResource(R.string.license_url_label),
+            )
         }
     }
 }

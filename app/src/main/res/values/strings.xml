@@ -51,6 +51,10 @@
     <string name="developer_name" translatable="false">Cryptbrn</string>
     <string name="developer_website" translatable="false">https://cryptbrn.my.id</string>
     <string name="developer_website_label" translatable="false">cryptbrn.my.id</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license_name">GNU General Public License v3.0 or later</string>
+    <string name="license_url" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>
+    <string name="license_url_label" translatable="false">gnu.org/licenses/gpl-3.0</string>
 
     <plurals name="apps_count">
         <item quantity="one">%d app</item>
